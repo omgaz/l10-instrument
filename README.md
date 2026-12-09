@@ -129,7 +129,7 @@ Property names start with `--l10-`. Dots and underscores become hyphens.
 The CSS export does not include palette anchors.
 
 Use `tokens.json` in JavaScript or other tools.
-It contains resolved token dictionaries: `typography`, `grid`, `modes.light`
+It contains resolved token dictionaries: `typography`, `modes.light`
 and `modes.dark`. Each token has a type and a value.
 Colours use sRGB hex values:
 
@@ -169,16 +169,16 @@ They do not cover every interface state.
 
 Follow **palette -> semantic role -> target mapping**.
 
-| Source                                                                         | Responsibility                                                          |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `design-system/tokens.json`                                                    | OKLCH anchors, semantic roles, derivations, typography and preview grid |
-| `design-system/zed.json`                                                       | Zed UI and syntax captures                                              |
-| `design-system/vscode.json`                                                    | Workbench colours, TextMate scopes and semantic tokens                  |
-| `design-system/terminal.json`                                                  | Shared terminal colours and ordered ANSI palette                        |
-| `scripts/tokens.ts`, `scripts/colors.ts`                                       | Shared validation and colour resolution                                 |
-| `scripts/zed.ts`, `scripts/vscode.ts`, `scripts/terminal.ts`, `scripts/web.ts` | Theme and token exporters                                               |
-| `scripts/build.ts`                                                             | Build inputs and outputs                                                |
-| `scripts/preview.ts`                                                           | Generated HTML preview                                                  |
+| Source                                                                         | Responsibility                                            |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `design-system/tokens.json`                                                    | OKLCH anchors, semantic roles, derivations and typography |
+| `design-system/zed.json`                                                       | Zed UI and syntax captures                                |
+| `design-system/vscode.json`                                                    | Workbench colours, TextMate scopes and semantic tokens    |
+| `design-system/terminal.json`                                                  | Shared terminal colours and ordered ANSI palette          |
+| `scripts/tokens.ts`, `scripts/colors.ts`                                       | Shared validation and colour resolution                   |
+| `scripts/zed.ts`, `scripts/vscode.ts`, `scripts/terminal.ts`, `scripts/web.ts` | Theme and token exporters                                 |
+| `scripts/build.ts`                                                             | Build inputs and outputs                                  |
+| `scripts/preview.ts`                                                           | Generated HTML preview                                    |
 
 Each exporter receives resolved tokens. It does not read another exporter's output.
 The terminal exporter produces both Ghostty and iTerm2 files.

@@ -36,7 +36,7 @@ function sourceDefinitions() {
 
 test("exports resolved web tokens without leaking source definitions or editor mappings", () => {
   const { json, css } = exportTokens(source);
-  assert.deepEqual(Object.keys(json), ["typography", "grid", "modes"]);
+  assert.deepEqual(Object.keys(json), ["typography", "modes"]);
   assert(!JSON.stringify(json).includes("{palette."));
   for (const mode of ["light", "dark"] as const) {
     assert.deepEqual(json.modes[mode], source.modes[mode]);
@@ -57,28 +57,13 @@ test("exports resolved web tokens without leaking source definitions or editor m
   assert.throws(() => exportTokens(changed), /same token names/);
 });
 
-test("web materials are opt-in and fail the build on worst-case contrast", () => {
-  const { css } = exportTokens(source);
-  for (const rule of css.match(/^[^\n]*data-l10-material[^\n]*\{/gm)!)
-    assert(rule.includes('[data-l10-texture="on"]'), rule);
-  assert(css.includes("@media (prefers-contrast: more), (prefers-reduced-transparency: reduce)"));
-  assert(
-    css.includes("--l10-texture-blend: multiply;") && css.includes("--l10-texture-blend: overlay;"),
-  );
-  const failing = (mode: "light" | "dark", name: string, value: string, message: RegExp) => {
-    const changed = structuredClone(source);
-    changed.modes[mode][name] = { type: "color", value };
-    assert.throws(() => exportTokens(changed), message);
-  };
-  const light = source.modes.light;
-  failing("light", "texture.grain.matte", "#20211F40", /light text.muted on page/);
-  failing(
-    "light",
-    "material.input.placeholder",
-    String(light["text.placeholder"].value),
-    /placeholder on input/,
-  );
-  failing("dark", "action.label", "#1C1D1B", /dark action.label on primary button/);
+test("web export is colour and type only: no materials, texture, depth or grid", () => {
+  const { json, css } = exportTokens(source);
+  assert.doesNotMatch(css, /data-l10-(texture|material)|--l10-(material|texture|depth|grid)-/);
+  assert(!("grid" in json));
+  for (const mode of ["light", "dark"] as const)
+    for (const name of Object.keys(source.modes[mode]))
+      assert.doesNotMatch(name, /^(material|texture|depth)\./, `${mode} ${name}`);
 });
 
 test("Ghostty output contains exactly 16 ordered ANSI colors and opaque readable selections", () => {
@@ -191,7 +176,6 @@ test("terminal contrast adjustments follow palette changes without changing comm
   definitions.light["palette.blue"] = { type: "color", value: "oklch(0.6 0.13 260)" };
   const changed = parseSource({
     typography: source.typography,
-    grid: source.grid,
     modes: definitions,
   });
   assert.notEqual(
@@ -352,7 +336,6 @@ test("rejects malformed token sources", () => {
     { ...source, typography: { invalid: { type: "fontStyle", value: "bold" } } },
     { ...source, modes: { light: source.modes.light } },
     { ...source, typography: { "surface.canvas": { type: "color", value: "#20211F" } } },
-    { ...source, grid: { ...source.grid, columns: 8 } },
   ];
   for (const invalid of invalidSources) assert.throws(() => parseSource(invalid));
 });
@@ -755,7 +738,6 @@ test("palette changes propagate through semantic aliases and documentation witho
   definitions.light["palette.blue"] = { type: "color", value: "oklch(0.50 0.10 250)" };
   const changed = parseSource({
     typography: source.typography,
-    grid: source.grid,
     modes: definitions,
   });
   assert.notEqual(

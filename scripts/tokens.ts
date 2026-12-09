@@ -9,13 +9,6 @@ export type Token =
 export type Tokens = Record<string, Token>;
 export type Source = {
   typography: Tokens;
-  grid: {
-    columns: number;
-    gutter: string;
-    pageMargin: string;
-    maxWidth: string;
-    breakpoint: string;
-  };
   modes: Record<"light" | "dark", Tokens>;
 };
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -56,20 +49,6 @@ function parseTokens(value: unknown): Tokens {
 
 export function parseSource(value: unknown): Source {
   assert(isRecord(value) && isRecord(value.modes), "Expected typography and light/dark modes");
-  assert(isRecord(value.grid), "Expected grid tokens");
-  const grid = value.grid;
-  assert(
-    grid.columns === 12 &&
-      typeof grid.gutter === "string" &&
-      grid.gutter.length > 0 &&
-      typeof grid.pageMargin === "string" &&
-      grid.pageMargin.length > 0 &&
-      typeof grid.maxWidth === "string" &&
-      grid.maxWidth.length > 0 &&
-      typeof grid.breakpoint === "string" &&
-      grid.breakpoint.length > 0,
-    "Invalid 12-column grid tokens",
-  );
   assert(
     isRecord(value.modes.light) && isRecord(value.modes.dark),
     "Expected light and dark token dictionaries",
@@ -81,17 +60,7 @@ export function parseSource(value: unknown): Source {
       assert(!(name in tokens), `Duplicate typography token in ${mode}: ${name}`);
     }
   }
-  return {
-    typography,
-    grid: {
-      columns: 12,
-      gutter: grid.gutter,
-      pageMargin: grid.pageMargin,
-      maxWidth: grid.maxWidth,
-      breakpoint: grid.breakpoint,
-    },
-    modes,
-  };
+  return { typography, modes };
 }
 
 export function resolveTokens(value: unknown, tokens: Tokens): Json {
