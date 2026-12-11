@@ -113,6 +113,15 @@ lightness and hue during this conversion.
 The neutral ramp mixes ink and paper. The suffix is the paper percentage.
 For example, `palette.neutral.40` uses 40% paper. It does not mean 40% opacity.
 
+Tints are ink set by contrast, not by percentage. `tint.strong` (4.5:1),
+`tint.mark` (3:1) and `tint.quiet` (1.5:1) start at the surface and darken (or,
+in dark mode, lighten) until they reach their target against the hardest surface
+in that mode: `surface.panel` in light, `surface.elevated` in dark. So they hold
+on every surface, and light and dark carry the same emphasis. Use them where a
+role's job is "readable text", "a mark that must be seen" or "a quiet fill".
+`border` uses `tint.mark` and `text.placeholder` uses `tint.strong`. Neutral roles
+chosen by eye for a specific editor surface keep their ramp anchors.
+
 Comments use a fully desaturated ink-and-paper mix. JSDoc colours derive from
 their matching code role. They move towards the editor surface and retain less
 chroma.

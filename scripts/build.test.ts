@@ -776,3 +776,26 @@ test("comments are grey and documentation is muted but readable in both modes", 
     }
   }
 });
+
+test("tints meet their contrast targets on every surface; border and placeholder use them", () => {
+  const targets = { "tint.strong": 4.5, "tint.mark": 3, "tint.quiet": 1.5 } as const;
+  for (const mode of ["light", "dark"] as const) {
+    const tokens = source.modes[mode];
+    const surfaces = Object.keys(tokens).filter((name) => name.startsWith("surface."));
+    for (const [name, min] of Object.entries(targets)) {
+      for (const surface of surfaces) {
+        const ratio = contrast(String(tokens[name].value), String(tokens[surface].value));
+        assert(
+          ratio >= min,
+          `${mode} ${name} on ${surface} is ${ratio.toFixed(2)}:1, needs ${min}:1`,
+        );
+      }
+    }
+    assert.equal(tokens["border"].value, tokens["tint.mark"].value, `${mode} border`);
+    assert.equal(
+      tokens["text.placeholder"].value,
+      tokens["tint.strong"].value,
+      `${mode} text.placeholder`,
+    );
+  }
+});
